@@ -1,39 +1,53 @@
 package service;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import model.Recurso;
-import repository.RecursoReposirory;
+import repository.RecursoRepository;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class RecursoService {
 
     @Autowired
-    public RecursoService recursoService;
+    private RecursoRepository repository;
 
     public List<Recurso> listar() {
-        return recursoService.obtenerTodos();
+        return repository.obtenerTodos();
     }
 
-    private List<Recurso> obtenerTodos() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'obtenerTodos'");
+    public Optional<Recurso> buscarPorId(Long id) {
+        return repository.obtenerTodos().stream().filter(r -> r.getId().equals(id)).findFirst();
     }
 
-    public void guardar(Recurso r) {
-        recursoService.agregar(r);
+    public Recurso guardar(Recurso r) {
+        r.setFechaCreacion(LocalDate.now());
+        return repository.agregar(r);
     }
 
-    private void agregar(Recurso r) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'agregar'");
+    public Recurso actualizar(Long id, Recurso actualizado) {
+        return buscarPorId(id).map(existente -> {
+            existente.setNombre(actualizado.getNombre());
+            existente.setDisponible(actualizado.getDisponible());
+            existente.setResponsable(actualizado.getResponsable());
+            existente.setTipo(actualizado.getTipo());
+            existente.setCantidad(actualizado.getCantidad());
+            return existente;
+        }).orElse(null);
+    }
+
+    public boolean eliminar(Long id) {
+        return repository.eliminar(id);
+    }
+
+    public List<Recurso> listarOrdenadosPorCantidad() {
+        return repository.obtenerTodos().stream().sorted(Comparator.comparingInt(Recurso::getCantidad).reversed()).toList();
     }
 
     public List<Recurso> verDisponibles() {
-        return recursoService.obtenerTodos().stream().filter(r -> r.getCantidad() > 0).toList();
+        return repository.obtenerTodos().stream().filter(Recurso::getDisponible).toList();
     }
-
 }
